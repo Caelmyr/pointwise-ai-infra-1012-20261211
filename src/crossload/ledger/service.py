@@ -8,7 +8,7 @@ from tempfile import NamedTemporaryFile
 from ..beds.service import Inventory
 from ..timing.contracts import Timing
 from ..timing.service import earliest, fold_batch
-from .contracts import State, StaleState, canonical
+from .contracts import State, StaleState, canonical, verdict_key
 
 
 class Ledger:
@@ -92,6 +92,31 @@ class Ledger:
             if raw["experiment"] == experiment
         )
         return observer_inventory, messages
+
+    def record_verdict(self, sweep_document, verdict):
+        """Persist the latest shift verdict for every host/observer pair.
+
+        The deployment and claim chains consult these records to enforce the
+        evidence gate.  Re-running the same sweep replaces the record with the
+        identical judgment; no timestamp or sequence-dependent content is kept
+        in the verdict document itself.
+        """
+        with self.edit() as state:
+            for host_report in verdict["hosts"]:
+                key = verdict_key(host_report["host"], sweep_document["observer"])
+                state.verdicts[key] = {
+                    "sweep": sweep_document,
+                    "status": host_report["status"],
+                    "overhead": host_report["overhead"],
+                    "limit": host_report["limit"],
+                    "disturbed_shapes": host_report["disturbed_shapes"],
+                    "judgeable_shapes": host_report["judgeable_shapes"],
+                    "verdict": host_report,
+                }
+        return {"recorded_hosts": len(verdict["hosts"])}
+
+    def verdict_record(self, host, observer):
+        return self.snapshot().verdicts.get(verdict_key(host, observer))
 
     def details(self):
         state = self.snapshot()

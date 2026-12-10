@@ -1,12 +1,41 @@
 from collections import Counter
 from ..beds.service import Inventory
-from ..ledger.contracts import ClosedLease, StaleState
+from ..ledger.contracts import ClosedLease, DisturbedObserver, StaleState, verdict_key
+from ..verdict.service import CONFIRMED_DISTURBANCE
 from .contracts import Plan
 
 
 class Dispatcher:
     def __init__(self, ledger):
         self.ledger = ledger
+
+    @staticmethod
+    def enforce_evidence(state, worker):
+        """Block a confirmed-disturbed observer from taking new live work.
+
+        Isolation routes remain available for re-verification, and hosts with
+        no recorded judgment or a within-limit judgment are untouched.
+        Existing leases are checked before this gate, so a job accepted under
+        an earlier plan always keeps its original device/observer identity.
+        """
+        if worker.queue != "live":
+            return
+        record = state.verdicts.get(verdict_key(worker.host, worker.observer))
+        if record is None or record.get("status") != CONFIRMED_DISTURBANCE:
+            return
+        overhead = record.get("overhead")
+        delta = (
+            f"{overhead['num']}/{overhead['den']}"
+            if isinstance(overhead, dict) and overhead
+            else "?"
+        )
+        shapes = ", ".join(record.get("disturbed_shapes", ())) or "unclassified shape"
+        raise DisturbedObserver(
+            f"evidence gate: {worker.host} observer {worker.observer} is a confirmed "
+            f"measurement disturbance on shape(s) [{shapes}] with crossover overhead "
+            f"{delta} above the shift limit; deploy the validated stable observer on "
+            f"live or keep {worker.observer} in the isolation queue for re-check"
+        )
 
     def deploy(self, proposed):
         with self.ledger.edit() as state:
@@ -24,6 +53,8 @@ class Dispatcher:
                 and proposed.record() != deployed
             ):
                 raise StaleState("deployment number must advance")
+            for route in proposed.workers:
+                self.enforce_evidence(state, route)
             state.plan = proposed.record()
         return {"deployment": proposed.number, "workers": len(proposed.workers)}
 
@@ -53,6 +84,7 @@ class Dispatcher:
             chosen = min(
                 possible, key=lambda worker: (occupancy[worker.host], worker.host)
             )
+            self.enforce_evidence(state, chosen)
             lease = {
                 "job": request.job,
                 "host": chosen.host,

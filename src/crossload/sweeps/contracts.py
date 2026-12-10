@@ -10,12 +10,14 @@ class Sweep:
     cutoff: int
     earliest: int = 0
     hosts: tuple = ()
+    limit: int = 3
 
     def __post_init__(self):
         name(self.experiment, "experiment")
         name(self.observer, "observer")
         integer(self.earliest, "earliest start")
         integer(self.cutoff, "receipt cutoff", least=self.earliest + 1)
+        integer(self.limit, "disturbance limit", least=0)
         for address in self.hosts:
             name(address, "selected host")
         if tuple(sorted(set(self.hosts))) != self.hosts:
@@ -23,7 +25,11 @@ class Sweep:
 
     @classmethod
     def read(cls, raw):
-        fields(raw, ("experiment", "observer", "cutoff"), ("earliest", "hosts"))
+        fields(
+            raw,
+            ("experiment", "observer", "cutoff"),
+            ("earliest", "hosts", "limit"),
+        )
         hosts = raw.get("hosts", [])
         if not isinstance(hosts, list) or any(
             not isinstance(host, str) for host in hosts

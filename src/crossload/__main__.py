@@ -7,7 +7,7 @@ from .control.service import listen
 from .dispatch.contracts import Claim, Finish, Plan
 from .dispatch.service import Dispatcher
 from .ledger.service import Ledger
-from .loadlab import bench, load_sample, replay
+from .loadlab import bench, replay
 from .overhead.service import run
 from .sweeps.contracts import Sweep
 from .timing.service import read_jsonl
@@ -32,6 +32,8 @@ def cli():
     run_cmd.add_argument("observer")
     run_cmd.add_argument("cutoff", type=int)
     run_cmd.add_argument("--earliest", type=int, default=0)
+    run_cmd.add_argument("--limit", type=int, default=3,
+                         help="crossover overhead limit in clock units (default 3)")
     run_cmd.add_argument("--host", action="append", default=[])
     take = commands.add_parser("claim")
     take.add_argument("job")
@@ -63,7 +65,14 @@ def act(args):
         return replay(args.samples, args.rounds, args.seed)
     if args.command == "demo":
         with TemporaryDirectory() as temp:
-            ledger = load_sample(args.samples, Ledger(Path(temp) / "demo.json"))
+            # The demo is the clean calibration shift: both machines have
+            # complete dual-order evidence within the limit, so the original
+            # revised-on-live plan remains valid and the vault claim succeeds.
+            ledger = Ledger(Path(temp) / "demo.json")
+            ledger.install(file_json(Path(args.samples) / "observer-beds.json"))
+            ledger.append(
+                read_jsonl(Path(args.samples) / "low-overhead-crossover.jsonl")
+            )
             dispatch = Dispatcher(ledger)
             plan = Plan.read(file_json(Path(args.samples) / "live-plan.json"))
             return {
@@ -88,6 +97,7 @@ def act(args):
                 args.cutoff,
                 args.earliest,
                 tuple(sorted(args.host)),
+                args.limit,
             ),
         )
     if args.command == "claim":

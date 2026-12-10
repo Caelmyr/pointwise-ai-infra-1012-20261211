@@ -1,6 +1,7 @@
 from collections import defaultdict
 from ..sweeps.service import coverage, evaluate, shape_coverage
 from ..timing.service import by_transport, capture_digest, line_inventory
+from ..verdict.service import judge_shift
 from .contracts import Mode, Totals, exact
 
 
@@ -29,9 +30,11 @@ def run(ledger, sweep):
     inventory, messages = ledger.experiment(sweep.experiment)
     selected = evaluate(inventory, messages, sweep)
     modes = compute(selected)
-    return {
+    verdict = judge_shift(selected, sweep.limit)
+    report = {
         "sweep": sweep.document(),
         "registry": inventory.identity(),
+        "verdict": verdict,
         "raw_modes": {host: cell.render() for host, cell in modes.items()},
         "shapes": by_shape(selected),
         "observed": line_inventory(selected.timings),
@@ -47,6 +50,11 @@ def run(ledger, sweep):
         "system": pooled(selected),
         "phase_gaps": gap_extent(selected),
     }
+    # Record the judgment as the station's current shift evidence so the
+    # deployment and claim chain can enforce it.  The report payload itself is
+    # fully determined by the sweep selection.
+    ledger.record_verdict(sweep.document(), verdict)
+    return report
 
 
 def rank_modes(modes, minimum):
