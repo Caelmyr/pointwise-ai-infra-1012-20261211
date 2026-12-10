@@ -1,0 +1,17 @@
+{
+  "number": 1,
+  "workers": [
+    {
+      "host": "vault",
+      "queue": "live",
+      "observer": "revised",
+      "limit": 2
+    },
+    {
+      "host": "shed",
+      "queue": "live",
+      "observer": "revised",
+      "limit": 2
+    }
+  ]
+}

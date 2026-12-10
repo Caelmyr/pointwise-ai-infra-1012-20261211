@@ -1,0 +1,8 @@
+{"host": "vault", "experiment": "b3", "pair": "input-0", "shape": "decode", "phase": 1, "observer": "revised", "enabled": false, "start": 1, "arrived": 4, "laps": [9000, 13], "omitted": 1}
+{"host": "vault", "experiment": "b3", "pair": "input-0", "shape": "decode", "phase": 2, "observer": "revised", "enabled": true, "start": 2, "arrived": 5, "laps": [9000, 17], "omitted": 1}
+{"host": "vault", "experiment": "b3", "pair": "input-1", "shape": "decode", "phase": 1, "observer": "revised", "enabled": true, "start": 11, "arrived": 14, "laps": [9000, 15], "omitted": 1}
+{"host": "vault", "experiment": "b3", "pair": "input-1", "shape": "decode", "phase": 2, "observer": "revised", "enabled": false, "start": 12, "arrived": 15, "laps": [9000, 15], "omitted": 1}
+{"host": "shed", "experiment": "b3", "pair": "input-0", "shape": "decode", "phase": 1, "observer": "revised", "enabled": false, "start": 1, "arrived": 4, "laps": [9000, 13], "omitted": 1}
+{"host": "shed", "experiment": "b3", "pair": "input-0", "shape": "decode", "phase": 2, "observer": "revised", "enabled": true, "start": 2, "arrived": 5, "laps": [9000, 17], "omitted": 1}
+{"host": "shed", "experiment": "b3", "pair": "input-1", "shape": "decode", "phase": 1, "observer": "revised", "enabled": true, "start": 11, "arrived": 14, "laps": [9000, 15], "omitted": 1}
+{"host": "shed", "experiment": "b3", "pair": "input-1", "shape": "decode", "phase": 2, "observer": "revised", "enabled": false, "start": 12, "arrived": 15, "laps": [9000, 15], "omitted": 1}

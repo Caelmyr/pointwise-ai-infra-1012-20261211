@@ -1,0 +1,44 @@
+{
+  "observers": [
+    {
+      "key": "stable",
+      "family": "gpu-counter",
+      "generation": 1,
+      "rate": 100,
+      "flags": [
+        "durations"
+      ]
+    },
+    {
+      "key": "revised",
+      "family": "gpu-counter",
+      "generation": 2,
+      "rate": 200,
+      "flags": [
+        "durations"
+      ]
+    }
+  ],
+  "beds": [
+    {
+      "host": "vault",
+      "rack": "inference",
+      "engine": "decoder",
+      "slots": 2,
+      "observers": [
+        "stable",
+        "revised"
+      ]
+    },
+    {
+      "host": "shed",
+      "rack": "inference",
+      "engine": "decoder",
+      "slots": 2,
+      "observers": [
+        "stable",
+        "revised"
+      ]
+    }
+  ]
+}

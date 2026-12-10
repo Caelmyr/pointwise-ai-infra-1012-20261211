@@ -1,0 +1,4 @@
+station.json
+*.lck
+__pycache__/
+.pytest_cache/

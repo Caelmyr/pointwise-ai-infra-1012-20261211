@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:21291:8090"
+    volumes:
+      - station:/persist
+volumes:
+  station:
